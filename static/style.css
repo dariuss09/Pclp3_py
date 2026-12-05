@@ -400,24 +400,64 @@ tbody tr:hover {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* 10. RESPONSIVE DESIGN (PENTRU TELEFON MOBIL) */
-@media (max-width: 600px) {
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-    .header h1 {
-        font-size: 1.7rem;
-    }
-    .card {
-        padding: 18px;
-    }
+
+/* 11. ELEMENTE ADĂUGATE PENTRU PAGINA FUNCȚIONALĂ (profil, predicție, clasament, grafice) */
+.sub-titlu {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 20px 0 12px 0;
+    color: var(--text-dark);
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
+.interval {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
 }
 
+/* Cutia cu predicția Random Forest */
+.reminder-box {
+    background: #f0fdf4;
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius);
+    padding: 18px;
+    text-align: center;
+    color: var(--success-text);
+}
+
+.procent-mare {
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.text-reminder {
+    margin-top: 12px;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+}
+
+/* Graficele (imagini PNG de la server) */
+.eticheta-grafic {
+    font-weight: 600;
+    margin: 10px 0 6px 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.grafic {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+/* Câmpurile din formularul de profil: aceeași înfățișare ca celelalte */
+#select-user {
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
