@@ -23,7 +23,6 @@ analizator = AnalizatorSport(db)
 predictor = PredictorObiectiv(db)
 
 
-# --- Modele pentru datele primite prin POST ---
 class UtilizatorNou(BaseModel):
     nume: str
     obiectiv_saptamanal: int
@@ -33,10 +32,9 @@ class SesiuneNoua(BaseModel):
     user_id: int
     activitate_id: int
     durata_minute: int
-    data_sesiunii: str  # Format: YYYY-MM-DD
+    data_sesiunii: str
 
 
-# --- RUTE UTILIZATORI & ACTIVITĂȚI ---
 @app.get("/utilizatori")
 def lista_utilizatori():
     return db.obtine_utilizatori()
@@ -60,7 +58,6 @@ def lista_activitati():
     return db.obtine_activitati()
 
 
-# --- RUTE SESIUNI & PROBA DE ACCEPTARE P08 ---
 @app.get("/sesiuni/{user_id}")
 def istoric_sesiuni(user_id: int):
     return db.obtine_sesiuni_user(user_id)
@@ -74,7 +71,6 @@ def adauga_sesiune(date: SesiuneNoua):
         )
         return {"mesaj": "Sesiune salvată cu succes!", "id": sesiune_id}
     except ValueError as e:
-        # Prinde durata negativă sau 0 (proba de acceptare P08)
         raise HTTPException(status_code=400, detail=str(e))
 
 
@@ -94,7 +90,7 @@ def clasament():
     return db.obtine_clasament()
 
 
-# --- RUTE ML (RANDOM FOREST) & GRAFICE (SEABORN) ---
+# --- ML (RANDOM FOREST) & GRAFICE (SEABORN) ---
 @app.get("/predictie/{user_id}")
 def predictie_si_reminder(user_id: int, zi_curenta: int | None = None):
     return predictor.prezice_si_recomanda(user_id, zi_curenta)
