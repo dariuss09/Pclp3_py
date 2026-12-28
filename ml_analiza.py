@@ -70,9 +70,15 @@ class AnalizatorSport:
 
 
 class PredictorObiectiv:
-    def __init__(self, db: BazaDate, cale_model: str = "model_obiectiv_rf.pkl"):
+    def __init__(
+        self,
+        db: BazaDate,
+        cale_model: str = "model_obiectiv_rf2.pkl",
+        prag_minim_sesiuni: int = 30,
+    ):
         self.db = db
         self.cale_model = cale_model
+        self.prag_minim_sesiuni = prag_minim_sesiuni
         self.model = None
 
     def _pregateste_date_saptamanale(self) -> pd.DataFrame:
@@ -135,16 +141,25 @@ class PredictorObiectiv:
 
     def prezice_si_recomanda(self, user_id: int, zi_curenta: int = None):
         """Prezice probabilitatea de atingere a obiectivului în ziua curentă și generează un reminder."""
+        sesiuni_user = self.db.obtine_sesiuni_user(user_id)
+        nr_sesiuni = len(sesiuni_user)
+
+        if nr_sesiuni < self.prag_minim_sesiuni:
+            diferenta = self.prag_minim_sesiuni - nr_sesiuni
+            return {
+                "eligibil_ml": False,
+                "sesiuni_inregistrate": nr_sesiuni,
+                "sesiuni_necesare": self.prag_minim_sesiuni,
+                "probabilitate_atingere": None,
+                "minute_ramase": 0,
+                "reminder": (
+                    f"Ai {nr_sesiuni} sesiuni înregistrate. Mai ai nevoie de încă {diferenta} sesiuni "
+                    f"(minim {self.prag_minim_sesiuni}) pentru a activa predicțiile inteligente ML."
+                ),
+            }
         self._incarca_model()
         df_sapt = self._pregateste_date_saptamanale()
         df_user = df_sapt[df_sapt["user_id"] == user_id]
-
-        if df_user.empty:
-            return {
-                "probabilitate_atingere": 0.0,
-                "minute_ramase": 0,
-                "reminder": "Nu ai încă sesiuni înregistrate. Începe azi cu 30 min de Mers pe jos sau Alergare ușoară!",
-            }
 
         # Dacă nu specificăm manual o zi, luăm ziua reală de azi (0=Luni ... max 5=Sâmbătă)
         if zi_curenta is None:
