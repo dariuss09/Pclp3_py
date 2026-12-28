@@ -15,7 +15,7 @@ class AnalizatorSport:
         self.folder_grafice = folder_grafice
         os.makedirs(self.folder_grafice, exist_ok=True)
 
-    def genereaza_grafic_clasament(self) -> str:
+    def genereaza_grafic_clasament(self):
         """Generează un grafic Seaborn cu totalul minutelor per utilizator."""
         date = self.db.obtine_clasament()
         df = pd.DataFrame(date)
@@ -133,27 +133,7 @@ class PredictorObiectiv:
             else:
                 self.antreneaza()
 
-    def antreneaza(self):
-        """Antrenează Random Forest pe fotografiile zilnice și salvează modelul."""
-        df_sapt = self._pregateste_date_saptamanale()
-
-        X = df_sapt[
-            [
-                "zi_curenta",
-                "minute_acumulate",
-                "sesiuni_acumulate",
-                "obiectiv_saptamanal",
-            ]
-        ]
-        y = df_sapt["atins_obiectiv"]
-
-        self.model = RandomForestClassifier(
-            n_estimators=50, max_depth=3, random_state=42
-        )
-        self.model.fit(X, y)
-        joblib.dump(self.model, self.cale_model)
-
-    def prezice_si_recomanda(self, user_id: int, zi_curenta: int = None) -> dict:
+    def prezice_si_recomanda(self, user_id: int, zi_curenta: int = None):
         """Prezice probabilitatea de atingere a obiectivului în ziua curentă și generează un reminder."""
         self._incarca_model()
         df_sapt = self._pregateste_date_saptamanale()
@@ -170,6 +150,7 @@ class PredictorObiectiv:
         if zi_curenta is None:
             zi_curenta = min(datetime.now().weekday(), 5)
 
+        # alege doar ultima saptamana si ultima zi pentru ca doar de aceste date are nevoie modelul
         ultima_sapt = df_user["saptamana"].max()
         ultima = df_user[
             (df_user["saptamana"] == ultima_sapt)
@@ -187,13 +168,11 @@ class PredictorObiectiv:
             ]
         )
 
-        # Probabilitatea clasei 1 (atingere obiectiv)
         prob_succes = float(self.model.predict_proba(X_nou)[0][1]) * 100
         minute_ramase = max(
             0, int(ultima["obiectiv_saptamanal"] - ultima["minute_acumulate"])
         )
 
-        # Generăm reminder-ul concret
         if minute_ramase == 0:
             reminder = "Felicitări! Ți-ai atins deja obiectivul săptămânal. Poți face 20 min de Stretching pentru recuperare."
         elif prob_succes < 50:

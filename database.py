@@ -80,10 +80,7 @@ class BazaDate:
             randuri = conn.execute(interogare, (user_id,)).fetchall()
             return [dict(r) for r in randuri]
 
-    def calculeaza_total_perioada(
-        self, user_id: int, data_start: str, data_final: str
-    ) -> int:
-        """Calculează suma minutelor pentru un user într-un interval (ex: o săptămână)."""
+    def calculeaza_total_perioada(self, user_id: int, data_start: str, data_final: str):
         interogare = """
             SELECT COALESCE(SUM(durata_minute), 0) AS total
             FROM SesiuneSport
@@ -93,9 +90,7 @@ class BazaDate:
             rezultat = conn.execute(
                 interogare, (user_id, data_start, data_final)
             ).fetchone()
-            return int(
-                rezultat["total"]
-            )  # am folosit coalesce pentru a transforma o valoare de 'none' in 0, astfel incat in dictionar sa avem un int
+            return int(rezultat["total"])
 
     def obtine_clasament(self):
         interogare = """
